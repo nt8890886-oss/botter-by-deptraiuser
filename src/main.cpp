@@ -100,8 +100,8 @@ class $modify(HoldPlayLayer, PlayLayer) {
         HoldButton* m_button = nullptr;
     };
 
-    bool init(GJGameLevel* level, bool useReplay, bool dontCreateObjects) {
-        if (!PlayLayer::init(level, useReplay, dontCreateObjects)) return false;
+    bool init(GJGameLevel* level, bool dontCreateObjects) {
+        if (!PlayLayer::init(level, dontCreateObjects)) return false;
         if (m_uiLayer) {
             if (auto button = HoldButton::create()) {
                 button->setID("hold-button"_spr);
