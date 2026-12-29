@@ -1,0 +1,9 @@
+{
+  "geode": "6.1.0",
+  "gd": { "ios": "2.2091" },
+  "id": "nt8890886.hold-checkpoint",
+  "version": "v1.0.0",
+  "name": "Hold Checkpoint",
+  "developer": "nt8890886",
+  "description": "Hold a button to place a practice checkpoint every frame"
+}
