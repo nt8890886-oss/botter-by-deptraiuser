@@ -9,7 +9,6 @@ class HoldButton : public CCLayer {
     CCSprite* m_sprite = nullptr;
     bool m_held = false;
     bool m_repeating = false;
-    float m_heldTime = 0.f;
     unsigned int m_lastStep = 0;
     bool m_hasLastStep = false;
     // Đếm để đối chiếu trong log
@@ -85,21 +84,15 @@ public:
         m_placed = 0;
         m_held = false;
         m_repeating = false;
-        m_heldTime = 0.f;
         if (m_sprite) m_sprite->setScale(1.f);
     }
 
-    // Mỗi frame vẽ: chỉ đo thời gian giữ và ẩn/hiện nút
-    void step(float dt) {
+    // Mỗi frame vẽ: ẩn/hiện nút và kiểm tra trạng thái giữ
+    void step() {
         auto pl = PlayLayer::get();
         this->setVisible(pl && pl->m_isPracticeMode);
         if (!m_held) return;
-        if (!canPlace()) return this->stop();
-        m_heldTime += dt;
-        if (!m_repeating && m_heldTime >= 0.25f) {
-            m_repeating = true;
-            m_countBefore = pl->m_checkpointArray ? pl->m_checkpointArray->count() : 0;
-        }
+        if (!canPlace()) this->stop();
     }
 
     bool ccTouchBegan(CCTouch* touch, CCEvent*) override {
@@ -108,12 +101,15 @@ public:
         if (!m_sprite->boundingBox().containsPoint(point)) return false;
         m_held = true;
         m_sprite->setScale(1.2f);
+        // Đặt ngay khi chạm, không chờ
+        auto pl = PlayLayer::get();
+        m_repeating = true;
+        m_countBefore = pl->m_checkpointArray ? pl->m_checkpointArray->count() : 0;
+        this->placeOnce();
         return true;
     }
 
     void ccTouchEnded(CCTouch*, CCEvent*) override {
-        // Nhấn một lần = một checkpoint
-        if (m_held && !m_repeating) this->placeOnce();
         this->stop();
     }
 
@@ -158,7 +154,7 @@ class $modify(HoldPlayLayer, PlayLayer) {
 
     void postUpdate(float dt) {
         PlayLayer::postUpdate(dt);
-        if (m_fields->m_button) m_fields->m_button->step(dt);
+        if (m_fields->m_button) m_fields->m_button->step();
     }
 
     void stopHold() {
